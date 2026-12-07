@@ -1,0 +1,12 @@
+{
+  "name": "잔재반출일보",
+  "short_name": "덤프",
+  "display": "standalone",
+  "background_color": "#EDF2F7",
+  "theme_color": "#2C7A7B",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --blue:#2B6CB0; --line:#E2E8F0; --soft:#F7FAFC; --text:#2D3748; --muted:#718096; --warn:#C05621; --ok:#2F855A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Malgun Gothic", sans-serif; color:var(--text); background:#EDF2F7; font-size:16px; }
+  header { position:sticky; top:0; z-index:5; background:#2C7A7B; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:8px; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  header input { font:inherit; font-size:14px; padding:4px 6px; border-radius:6px; border:0; }
+  header a { color:#fff; font-size:13px; }
+  main { padding:12px 12px 60px; max-width:640px; margin:0 auto; }
+  .card { background:#fff; border-radius:10px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .card h2 { font-size:15px; margin:0 0 8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .warn { color:var(--warn); }
+  #car { font-size:34px; font-weight:700; letter-spacing:4px; text-align:center; width:100%; padding:8px; border:2px solid #CBD5E0; border-radius:10px; }
+  .cos { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px; }
+  .cos button { padding:8px 4px; border:2px solid var(--line); border-radius:8px; background:#fff; font:inherit; font-size:15px; font-weight:600; line-height:1.2; }
+  .cos button small { display:block; font-size:10px; font-weight:400; color:var(--muted); }
+  .cos button.sel { border-color:#2C7A7B; background:#E6FFFA; }
+  .go { width:100%; margin-top:10px; padding:16px; font-size:20px; font-weight:700; border:0; border-radius:10px; background:#2C7A7B; color:#fff; }
+  .go:disabled { background:#A0AEC0; }
+  .known { margin-top:8px; font-size:15px; }
+  .last { border:3px solid #2C7A7B; }
+  .last .where { font-size:24px; font-weight:800; margin:2px 0 6px; }
+  .last .big { font-size:20px; } .last .big b { font-size:26px; }
+  .last .newcar { background:#FEFCBF; border-radius:6px; padding:6px 8px; margin-top:6px; font-size:17px; }
+  .row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .row:last-child { border-bottom:0; }
+  .row .t { flex:1; }
+  .mini { border:1px solid #CBD5E0; background:#fff; border-radius:8px; padding:4px 8px; font:inherit; font-size:13px; }
+  .mini.del { color:var(--warn); border-color:#FBD38D; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button { flex:1; padding:8px; border:1px solid #CBD5E0; border-radius:8px; background:#fff; font:inherit; font-size:14px; }
+  .tabs button.sel { background:#2C7A7B; color:#fff; border-color:#2C7A7B; }
+  .paper { overflow-x:auto; }
+  .paper table { border-collapse:collapse; font-size:12px; white-space:nowrap; }
+  .paper th, .paper td { border:1px solid #718096; padding:3px 4px; text-align:center; }
+  .paper th { background:#E2E8F0; }
+  .paper td.hl { background:#FEFCBF; font-weight:700; }
+  .sum td, .sum th { border:1px solid #A0AEC0; padding:5px 8px; font-size:14px; }
+  .sum { border-collapse:collapse; width:100%; }
+  #saved { font-size:12px; text-align:center; margin-top:4px; }
+</style>
+</head>
+<body>
+<header><h1>🚚 잔재반출일보</h1><input type="date" id="date"><a href="#" id="back">← 폰 입력</a></header>
+<main id="app"><div class="card muted">불러오는 중…</div></main>
+
+<script>
+// ── 처리장 목록 (올바로 '폐콘크리트(건설)' 처리자·운반자). k = 종이 처리장 칸에 쓸 이름 ──
+// 바꾸려면 이 목록만 고친다. 같은 k 는 하루 합계에서 한 줄로 묶인다.
+var COMPANIES = [
+  { k:'천일',     p:'(주)동우개발(화성)', c:'(주)천일산업' },
+  { k:'축복',     p:'(주)동우개발(화성)', c:'(주)축복환경기업' },
+  { k:'동우',     p:'(주)동우개발(화성)', c:'(주)동우개발(안산)' },
+  { k:'오성',     p:'(주)오성개발',       c:'(주)오성개발' },
+  { k:'삼성',     p:'(주)삼성환경개발',   c:'(주)삼성환경개발' },
+  { k:'여주',     p:'주식회사 여주환경산업', c:'주식회사 여주환경산업' },
+  { k:'하나',     p:'하나케이주식회사',   c:'하나케이주식회사' },
+  { k:'고려',     p:'고려개발(주)',       c:'고려개발(주)' },
+  { k:'삼환',     p:'삼환환경(주)',       c:'삼환환경(주)' },
+  { k:'스타(삼환)', p:'삼환환경(주)',     c:'(주)스타산업개발' },
+  { k:'대주',     p:'(주)대주개발',       c:'(주)대주개발' },
+  { k:'한솔',     p:'(주)한솔산업개발',   c:'(주)한솔산업개발' },
+  { k:'미래건기', p:'(주)한솔산업개발',   c:'미래건기(주)' },
+  { k:'다온',     p:'(주)한솔산업개발',   c:'(주)다온산업' },
+  { k:'우리',     p:'(주)한솔산업개발',   c:'주식회사 우리산업개발' },
+  { k:'에코(늘푸른)', p:'늘푸른산업(주)', c:'(주)에코산업개발' },
+  { k:'에코(청한)', p:'청한공영(주)',     c:'(주)에코산업개발' },
+  { k:'삼흥',     p:'삼흥산업개발(주)',   c:'삼흥산업개발(주)' },
+  { k:'삼흥환경', p:'삼흥산업개발(주)',   c:'삼흥환경건설(주)' },
+  { k:'광일S&S',  p:'광일토건환경(주)',   c:'광일에스앤에스(주)' },
+  { k:'광일토건', p:'광일토건환경(주)',   c:'광일토건환경(주)(건설운반)' },
+  { k:'광일환경', p:'광일환경(주)',       c:'광일환경(주)' },
+  { k:'정일',     p:'정일산업주식회사',   c:'정일산업주식회사' },
+  { k:'참마루',   p:'(주)참마루이엔티',   c:'(주)참마루이엔티' },
+  { k:'미래',     p:'미래환경(주)',       c:'미래환경(주)' },
+  { k:'스타(미래)', p:'미래환경(주)',     c:'(주)스타산업개발' },
+  { k:'경기',     p:'경기이엔티(주)',     c:'경기이엔티(주)' }
+];
+var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
+
+var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
+
+function el(tag, props, kids) {
+  var e = document.createElement(tag);
+  for (var k in (props || {})) {
+    if (k === 'text') e.textContent = props[k];
+    else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), props[k]);
+    else if (k === 'value' || k === 'disabled') e[k] = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return e;
+}
+function today() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function nowHM() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+// ── 서버 연결: 구글 스크립트 화면 안이면 google.script.run, 폰에 설치한 앱이면 덤프 API 주소 + 키 ──
+// 앱 설정은 설정 링크 '…#u=API주소&k=키' 로 한 번 받아 폰에 저장한다 (# 뒤는 GitHub 서버로 가지 않는다).
+var IN_GAS = !!(window.google && google.script && google.script.run);
+var API = null;
+function readSetup(text) {
+  var h = String(text || '').split('#')[1] || '', p = {};
+  h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) p[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if (/^https:\/\/script\.google\.com\//.test(p.u || '') && p.k) {
+    API = { u: p.u, k: p.k }; try { localStorage.setItem('dump_api', JSON.stringify(API)); } catch (e) {}
+    return true;
+  }
+  return false;
+}
+function call(fn) {
+  var args = [].slice.call(arguments, 1);
+  if (IN_GAS) return new Promise(function (ok, bad) { var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad); r[fn].apply(r, args); });
+  if (!API) return Promise.reject(new Error('앱 설정이 안 됐습니다'));
+  if (navigator.onLine === false) return Promise.reject(new Error('인터넷 없음'));
+  var ctl = window.AbortController ? new AbortController() : null, timer = ctl && setTimeout(function () { ctl.abort(); }, 25000);
+  return fetch(API.u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined,
+                        body: JSON.stringify({ k: API.k, fn: fn, args: args }) })
+    .then(function (r) { if (!r.ok) throw new Error('서버 응답 ' + r.status); return r.json(); })
+    .then(function (j) { clearTimeout(timer); if (!j.ok) throw new Error(j.error || '실패'); return j.result; },
+          function (e) { clearTimeout(timer); throw e.name === 'AbortError' ? new Error('인터넷이 느리거나 없음') : e; });
+}
+function coOf(k) { for (var i = 0; i < COMPANIES.length; i++) if (COMPANIES[i].k === k) return COMPANIES[i]; return null; }
+
+// ── 종이 자리 계산: 처음 온 차 = 새 줄, 한 줄에 7회까지, 인계 = 그날 전체 순번 ──
+function layout(list) {
+  var rows = [], open = {}, out = [];
+  list.forEach(function (e, i) {
+    var id = e.car + '|' + e.co, r = open[id];   // 같은 번호라도 회사가 다르면 다른 차
+    var isNew = r == null || rows[r].trips.length >= TRIPS_PER_ROW;
+    if (isNew) { r = rows.length; rows.push({ car: e.car, co: e.co, trips: [] }); open[id] = r; }
+    rows[r].trips.push(i);
+    out.push({ row: r, page: Math.floor(r / ROWS_PER_PAGE) + 1, line: r % ROWS_PER_PAGE + 1,
+               trip: rows[r].trips.length, seq: i + 1, isNew: isNew, cont: isNew && rowsHave(rows, e, r) });
+  });
+  return { rows: rows, at: out };
+}
+function rowsHave(rows, e, upto) { for (var i = 0; i < upto; i++) if (rows[i].car === e.car && rows[i].co === e.co) return true; return false; }
+
+// ── 저장: 폰에 먼저, 그다음 드라이브. 인터넷이 없으면 폰에 쌓아 두고, 돌아오면 저절로 올린다 ──
+// S.synced = 이 날짜를 드라이브에서 한 번이라도 읽었는지 (못 읽었으면 올리기 전에 먼저 읽어 합친다)
+function key() { return 'dump_' + S.date; }
+function readLocal(name) { try { return JSON.parse(localStorage.getItem(name) || 'null'); } catch (e) { return null; } }
+function saveLocal() {
+  try {
+    localStorage.setItem(key(), JSON.stringify({ list: S.list, rev: S.rev, dirty: S.dirty, prev: S.prev }));
+    localStorage.setItem('dump_cars', JSON.stringify(S.cars));
+  } catch (e) {}
+}
+/** 인터넷 없이 연 날: 폰에 남은 이 날짜 전의 가장 최근 기록 (처리장 버튼 순서용) */
+function localPrev(date) {
+  var best = '';
+  for (var i = 0; i < localStorage.length; i++) {
+    var m = /^dump_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i) || '');
+    if (m && m[1] < date && m[1] > best) best = m[1];
+  }
+  var d = best ? readLocal('dump_' + best) : null;
+  return d ? { date: best, list: d.list || [] } : null;
+}
+/** 드라이브 목록 + 폰에만 있는 것 (차·처리장·시간이 같으면 같은 것). 시간 순, 같은 시간은 원래 순서 */
+function merge(server, local) {
+  var seen = {}, all = server.slice();
+  server.forEach(function (e) { seen[e.car + '|' + e.co + '|' + e.t] = 1; });
+  local.forEach(function (e) { if (!seen[e.car + '|' + e.co + '|' + e.t]) all.push(e); });
+  return all.map(function (e, i) { return { e: e, i: i }; })
+    .sort(function (a, b) { return a.e.t < b.e.t ? -1 : a.e.t > b.e.t ? 1 : a.i - b.i; })
+    .map(function (x) { return x.e; });
+}
+function setSaved(t, warn) { var s = document.getElementById('saved'); if (s) { s.textContent = t; s.className = warn ? 'warn' : 'muted'; } }
+function offlineNote(e) {
+  var n = S.list.length;
+  setSaved('⚠ 드라이브 저장 안 됨 — 폰에는 ' + n + '대 모두 있음. 인터넷이 되면 저절로 올라갑니다 (' + (e.message || e) + ')', true);
+}
+function push() {
+  S.dirty = true; saveLocal();
+  if (S.saving) return;
+  if (!S.synced) { sync(); return; }   // 드라이브 것을 먼저 읽어 합친 뒤 올린다
+  S.saving = true; setSaved('저장 중…');
+  var date = S.date, body = JSON.stringify({ list: S.list });
+  call('saveDump', date, body, S.rev).then(function (rev) {
+    S.saving = false; if (date !== S.date) return;
+    S.rev = rev;
+    if (JSON.stringify({ list: S.list }) !== body) return push();   // 저장하는 사이 또 누름
+    S.dirty = false; saveLocal(); setSaved('✅ 드라이브에 저장됨 ' + nowHM());
+  }).catch(function (e) {
+    S.saving = false; if (date !== S.date) return;
+    saveLocal();
+    if (/\[충돌\]/.test(e.message || '')) { S.synced = false; sync(); return; }   // 다른 폰이 그사이 올림 → 합쳐서 다시
+    offlineNote(e);
+  });
+}
+/** 드라이브에서 읽어 폰 것과 맞춘다. 폰에 못 올린 것이 있으면 합쳐서 올린다 */
+function sync() {
+  if (S.saving || S.syncing) return;
+  S.syncing = true;
+  var date = S.date;
+  call('getDump', date).then(function (j) {
+    S.syncing = false; if (date !== S.date) return;
+    var d = JSON.parse(j), server = d.list || [];
+    S.cars = Object.assign({}, S.cars, d.cars || {}); S.prev = d.prev || S.prev;
+    if (S.dirty) {
+      // 드라이브가 그대로면 폰 것이 최신 (지우기·시간 고침 포함). 바뀌었으면 둘을 합친다
+      if ((d.rev || 0) !== S.rev) { S.list = merge(server, S.list); S.lastIdx = -1; }
+      S.rev = d.rev || 0; S.synced = true; render(); push();
+    } else {
+      S.list = server; S.rev = d.rev || 0; S.synced = true; saveLocal(); render();
+      setSaved('✅ 드라이브와 같음 ' + nowHM());
+    }
+  }).catch(function (e) {
+    S.syncing = false; if (date !== S.date) return;
+    if (S.dirty) offlineNote(e);
+    else setSaved('⚠ 드라이브에서 못 읽음 — 폰에 있는 것만 보입니다 (' + (e.message || e) + ')', true);
+  });
+}
+function load(date) {
+  S.date = date; S.car = ''; S.co = ''; S.lastIdx = -1; S.synced = false;
+  var local = readLocal('dump_' + date);
+  S.list = local ? local.list || [] : []; S.rev = local ? local.rev || 0 : 0; S.dirty = !!(local && local.dirty);
+  S.cars = readLocal('dump_cars') || {}; S.prev = (local && local.prev) || localPrev(date);
+  render();   // 폰에 있는 것부터 바로 보여 준다 (인터넷이 없어도)
+  sync();
+}
+/** 인터넷이 돌아오거나 화면을 다시 보면: 못 올린 것 올리기 / 아직 못 읽었으면 읽기 */
+function retry() { if (!S.date || S.saving || S.syncing) return; if (S.dirty) push(); else if (!S.synced) sync(); }
+window.addEventListener('online', retry);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) retry(); });
+setInterval(retry, 30000);
+
+// ── 들어옴 ──
+function arrive() {
+  var car = S.car.trim(); if (!car || !S.co) return;
+  S.list.push({ car: car, co: S.co, t: nowHM() });
+  S.cars[car] = S.co;
+  S.lastIdx = S.list.length - 1; S.car = ''; S.co = ''; S.other = false;
+  render(); push();
+}
+/** 오늘 이 번호로 온 회사들 (처음 온 순서) */
+function todayCos(car) {
+  var out = []; S.list.forEach(function (e) { if (e.car === car && out.indexOf(e.co) < 0) out.push(e.co); }); return out;
+}
+function tripsOf(car, co) { return S.list.filter(function (e) { return e.car === car && e.co === co; }).length; }
+function coName(c) { return c.p.replace(/\(주\)|주식회사|\s/g, ''); }
+
+// ── 화면 ──
+function render() {
+  var L = layout(S.list), app = [];
+  app.push(el('div', { class: 'tabs' }, [['in', '입력'], ['paper', '종이처럼 보기'], ['sum', '합계']].map(function (t) {
+    return el('button', { class: S.tab === t[0] ? 'sel' : '', text: t[1], onclick: function () { S.tab = t[0]; render(); } });
+  })));
+  if (S.tab === 'in') { app.push(inputCard()); if (S.lastIdx >= 0 && S.lastIdx < S.list.length) app.push(lastCard(L, S.lastIdx)); app.push(listCard(L)); }
+  if (S.tab === 'paper') app.push(paperCard(L));
+  if (S.tab === 'sum') app.push(sumCard(L));
+  app.push(el('div', { id: 'saved' }));
+  document.getElementById('app').replaceChildren.apply(document.getElementById('app'), app);
+  if (S.tab === 'in' && !S.car) { var c = document.getElementById('car'); if (c) c.focus(); }
+}
+
+function todayCount(co) { return S.list.filter(function (e) { return e.co === co; }).length; }
+function prevCount(co) { return S.prev ? S.prev.list.filter(function (e) { return e.co === co; }).length : 0; }
+function inputCard() {
+  var car = S.car.trim(), cos = car ? todayCos(car) : [], kids = [];
+  var input = el('input', { id: 'car', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '차번호 4자리', value: S.car });
+  input.addEventListener('input', function () { S.car = input.value; S.co = ''; S.other = false; var p = input.selectionStart; render(); var c = document.getElementById('car'); c.focus(); c.setSelectionRange(p, p); });
+  input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') arrive(); });
+  kids.push(el('h2', { text: '차가 들어오면 차번호를 넣고 [들어옴]' }), input);
+
+  if (cos.length && !S.other) {
+    // 오늘 온 적 있는 번호: 어느 회사 차인지 고른다 (하나뿐이면 미리 골라 둠)
+    if (cos.length === 1 && !S.co) S.co = cos[0];
+    kids.push(el('div', { class: 'known' }, cos.length > 1
+      ? [el('b', { class: 'warn', text: '⚠ 같은 번호 차가 오늘 ' + cos.length + '대 왔습니다. 회사를 꼭 확인하세요' })]
+      : ['오늘 온 적 있는 차입니다. 회사가 맞는지 확인하세요']));
+    kids.push(el('div', { class: 'cos' }, cos.map(function (co) {
+      var n = tripsOf(car, co);
+      return el('button', { class: S.co === co ? 'sel' : '', onclick: function () { S.co = co; render(); } },
+        [co, el('small', { text: '오늘 ' + n + '번 → 이번 ' + (n + 1) + '회째' })]);
+    }).concat([el('button', { onclick: function () { S.other = true; S.co = ''; render(); } }, ['+ 다른 회사', el('small', { text: '같은 번호, 다른 차' })])])));
+  } else if (car) {
+    var remembered = S.cars[car] && cos.indexOf(S.cars[car]) < 0 ? S.cars[car] : '';
+    if (remembered && !S.co) S.co = remembered;
+    kids.push(el('div', { class: 'known' }, [el('b', { text: S.other ? '같은 번호의 다른 회사 차' : '오늘 처음 온 차' }),
+      remembered ? ' · 지난번 처리장 ' + remembered + ' (맞으면 그대로)' : ' · 처리장을 고르세요']));
+    kids.push(el('div', { class: 'cos' }, COMPANIES.filter(function (c) { return cos.indexOf(c.k) < 0; }).map(function (c, i) { return { c: c, i: i, n: prevCount(c.k), d: todayCount(c.k) }; })
+      .sort(function (a, b) { return b.n - a.n || b.d - a.d || a.i - b.i; }).map(function (x) { return x.c; }).map(function (c) {
+      return el('button', { class: S.co === c.k ? 'sel' : '', onclick: function () { S.co = c.k; render(); } }, [c.k, el('small', { text: (prevCount(c.k) ? '전날 ' + prevCount(c.k) + '회 · ' : '') + '처리 ' + coName(c) })]);
+    })));
+  }
+  kids.push(el('button', { class: 'go', text: '들어옴 ' + nowHM(), disabled: !car || !S.co, onclick: arrive }));
+  return el('div', { class: 'card' }, kids);
+}
+
+function lastCard(L, i) {
+  var e = S.list[i], a = L.at[i];
+  var kids = [el('div', { class: 'muted', text: '방금 넣은 것 — 종이에 이렇게 적으세요' }),
+    el('div', { class: 'where', text: a.page + '쪽 ' + a.line + '번 줄 · ' + a.trip + '회 칸' }),
+    el('div', { class: 'big' }, ['시간 ', el('b', { text: e.t }), '   인계 ', el('b', { text: String(a.seq) })])];
+  if (a.isNew) kids.push(el('div', { class: 'newcar' }, [a.cont ? '7회를 넘어 새 줄에 이어 씀 · ' : '새 차 · ',
+    '차량번호 ', el('b', { text: e.car }), ', 처리장 ', el('b', { text: e.co })]));
+  return el('div', { class: 'card last' }, kids);
+}
+
+function listCard(L) {
+  if (!S.list.length) return el('div', { class: 'card muted', text: '오늘 넣은 차가 없습니다.' });
+  var rows = [];
+  for (var i = S.list.length - 1; i >= 0 && rows.length < 15; i--) (function (i) {
+    var e = S.list[i], a = L.at[i];
+    rows.push(el('div', { class: 'row' }, [
+      el('span', { class: 't', text: '인계 ' + a.seq + ' · ' + e.car + ' ' + e.co + ' · ' + a.page + '쪽 ' + a.line + '번 ' + a.trip + '회 · ' + e.t }),
+      el('button', { class: 'mini', text: '시간', onclick: function () {
+        var t = prompt('시간 (예: 09:05)', e.t); if (t == null) return;
+        if (!/^\d{1,2}:\d{2}$/.test(t.trim())) { alert('09:05 처럼 넣어 주세요'); return; }
+        e.t = ('0' + t.trim()).slice(-5); render(); push(); } }),
+      el('button', { class: 'mini del', text: '지우기', onclick: function () {
+        var msg = i === S.list.length - 1 ? '인계 ' + a.seq + ' (' + e.car + ') 를 지울까요?'
+          : '인계 ' + a.seq + ' (' + e.car + ') 를 지우면 뒤 인계 번호가 하나씩 당겨집니다. 지울까요?';
+        if (!confirm(msg)) return; S.list.splice(i, 1); S.lastIdx = -1; render(); push(); } })
+    ]));
+  })(i);
+  return el('div', { class: 'card' }, [el('h2', { text: '오늘 넣은 것 (최근 15개)' })].concat(rows));
+}
+
+function paperCard(L) {
+  var pages = Math.max(1, Math.ceil(L.rows.length / ROWS_PER_PAGE)), out = [];
+  for (var p = 0; p < pages; p++) {
+    var head1 = [el('th', { rowspan: 2, text: '순위' }), el('th', { rowspan: 2, text: '차량번호' })], head2 = [];
+    for (var t = 1; t <= TRIPS_PER_ROW; t++) { head1.push(el('th', { colspan: 2, text: String(t) })); head2.push(el('th', { text: '시간' }), el('th', { text: '인계' })); }
+    head1.push(el('th', { rowspan: 2, text: '처리장' }));
+    var body = [];
+    for (var r = p * ROWS_PER_PAGE; r < Math.min(L.rows.length, (p + 1) * ROWS_PER_PAGE); r++) {
+      var row = L.rows[r], tds = [el('td', { text: String(r % ROWS_PER_PAGE + 1) }), el('td', { text: row.car })];
+      for (var k = 0; k < TRIPS_PER_ROW; k++) {
+        var i = row.trips[k], hl = i === S.lastIdx ? 'hl' : '';
+        tds.push(el('td', { class: hl, text: i == null ? '' : S.list[i].t }), el('td', { class: hl, text: i == null ? '' : String(i + 1) }));
+      }
+      tds.push(el('td', { text: row.co }));
+      body.push(el('tr', {}, tds));
+    }
+    out.push(el('h2', { text: p + 1 + '쪽' }), el('div', { class: 'paper' }, [el('table', {}, [el('tr', {}, head1), el('tr', {}, head2)].concat(body))]));
+  }
+  return el('div', { class: 'card' }, out);
+}
+
+function sumCard(L) {
+  var by = {}, order = [];
+  L.rows.forEach(function (row) {
+    if (!by[row.co]) { by[row.co] = { cars: {}, trips: 0 }; order.push(row.co); }
+    by[row.co].cars[row.car] = 1; by[row.co].trips += row.trips.length;
+  });
+  var allCars = {}; S.list.forEach(function (e) { allCars[e.car + '|' + e.co] = 1; });
+  var nCars = Object.keys(allCars).length, nTrips = S.list.length;
+  var trs = [el('tr', {}, [el('th', { text: '' }), el('th', { text: '처리장' }), el('th', { text: '대' }), el('th', { text: '회' })])];
+  order.forEach(function (co, i) {
+    var c = coOf(co);
+    trs.push(el('tr', {}, [el('td', { text: i + 1 + '.' }), el('td', { text: co + (c ? ' (' + c.c.replace(/\(주\)|주식회사|\s/g, '') + ')' : '') }),
+      el('td', { text: Object.keys(by[co].cars).length + '대' }), el('td', { text: by[co].trips + '회' })]));
+  });
+  return el('div', { class: 'card' }, [el('h2', { text: '하루 합계 (종이 아래에 적는 것)' }), el('table', { class: 'sum' }, trs),
+    el('p', { class: 'big' }, ['총 ', el('b', { text: nCars + '대' }), ' — ', el('b', { text: nTrips + '회' }), ' — ', el('b', { text: (nTrips * M3_PER_TRIP).toLocaleString() + '㎥' })]),
+    el('div', { class: 'muted', text: '㎥ = 회 × ' + M3_PER_TRIP + '. 한 차가 두 처리장으로 갔으면 처리장마다 1대로 셉니다.' })]);
+}
+
+// ── 폰에 설치한 앱: 설정 받기, 인터넷 없이도 열리게 (sw.js 가 화면 파일을 폰에 보관) ──
+function setupCard() {
+  var box = el('input', { type: 'text', placeholder: '설정 링크를 붙여 넣기', style: 'width:100%;padding:8px;font:inherit' });
+  document.getElementById('app').replaceChildren(el('div', { class: 'card' }, [
+    el('h2', { text: '처음 한 번만: 설정 링크가 필요합니다' }),
+    el('div', { class: 'muted', text: 'PC 에서 만든 설정 링크(…#u=…&k=…)를 이 폰에서 열거나, 아래에 붙여 넣으세요.' }), box,
+    el('button', { class: 'go', text: '설정 저장', onclick: function () {
+      if (!readSetup(box.value.trim())) { alert('설정 링크가 아닙니다. 링크 전체를 붙여 넣어 주세요'); return; }
+      load(dateInput.value || today());
+    } })]));
+}
+function startApp() {
+  document.getElementById('back').style.display = 'none';   // 앱에는 '폰 입력' 화면이 없다
+  [['link', { rel: 'manifest', href: 'manifest.json' }], ['link', { rel: 'apple-touch-icon', href: 'icon-192.png' }],
+   ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1, maximum-scale=1' }],
+   ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }], ['meta', { name: 'theme-color', content: '#2C7A7B' }]]
+    .forEach(function (t) { document.head.appendChild(el(t[0], t[1])); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  // 설정 링크(# 뒤)는 주소에 그대로 둔다: 아이폰은 '홈 화면에 추가' 때 지금 주소를 기억하고, 앱 저장 공간이 사파리와 따로다
+  if (!readSetup(location.href)) API = readLocal('dump_api');
+  return !!API;
+}
+
+// ── 시작 ──
+var dateInput = document.getElementById('date');
+dateInput.value = today();
+dateInput.addEventListener('change', function () { if (dateInput.value) load(dateInput.value); });
+document.getElementById('back').addEventListener('click', function (ev) {
+  ev.preventDefault(); call('appUrl', '').then(function (u) { window.top.location.href = u; });
+});
+setInterval(function () { if (S.tab === 'in' && !S.car) { var b = document.querySelector('.go'); if (b) b.textContent = '들어옴 ' + nowHM(); } }, 15000);
+if (IN_GAS || startApp()) load(today()); else setupCard();
+</script>
+</body>
+</html>
