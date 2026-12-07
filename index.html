@@ -83,6 +83,8 @@ var COMPANIES = [
   { k:'경기',     p:'경기이엔티(주)',     c:'경기이엔티(주)' }
 ];
 var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
+// 화면을 고칠 때마다 바꾼다 (폰이 새 화면을 받았는지 맨 아래 글로 확인)
+var APP_VERSION = '12/07 13:23';
 
 var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
 
@@ -283,6 +285,7 @@ function render() {
   if (S.tab === 'paper') app.push(paperCard(L));
   if (S.tab === 'sum') app.push(sumCard(L));
   app.push(el('div', { id: 'saved' }));
+  app.push(el('div', { class: 'muted', style: 'text-align:center;margin-top:10px', text: '앱 버전 ' + APP_VERSION }));
   document.getElementById('app').replaceChildren.apply(document.getElementById('app'), app);
   if (S.tab === 'in' && !S.car) { var c = document.getElementById('car'); if (c) c.focus(); }
 }
