@@ -199,7 +199,7 @@ function sync() {
   S.syncing = true;
   var date = S.date;
   call('getDump', date).then(function (j) {
-    S.syncing = false; if (date !== S.date) return;
+    S.syncing = false; pushOtherDays(); if (date !== S.date) return;
     var d = JSON.parse(j), server = d.list || [];
     S.cars = Object.assign({}, S.cars, d.cars || {}); S.prev = d.prev || S.prev;
     if (S.dirty) {
@@ -224,8 +224,36 @@ function load(date) {
   render();   // 폰에 있는 것부터 바로 보여 준다 (인터넷이 없어도)
   sync();
 }
+/** 화면에 안 열린 다른 날짜에 못 올린 것 (며칠 인터넷 없이 쓴 뒤 연결한 경우). 하나씩 차례로 올린다 */
+var otherBusy = false;
+function pushOtherDays() {
+  if (otherBusy) return;
+  var dates = [];
+  for (var i = 0; i < localStorage.length; i++) {
+    var m = /^dump_(\d{4}-\d{2}-\d{2})$/.exec(localStorage.key(i) || '');
+    if (m && m[1] !== S.date) { var d = readLocal('dump_' + m[1]); if (d && d.dirty) dates.push(m[1]); }
+  }
+  if (!dates.length) return;
+  otherBusy = true;
+  dates.sort().reduce(function (p, date) {
+    return p.then(function () {
+      var local = readLocal('dump_' + date);
+      return call('getDump', date).then(function (j) {
+        var d = JSON.parse(j), list = (d.rev || 0) === (local.rev || 0) ? local.list : merge(d.list || [], local.list);
+        return call('saveDump', date, JSON.stringify({ list: list }), d.rev || 0).then(function (rev) {
+          if (date === S.date) return;   // 그사이 그 날짜를 열었으면 화면 쪽이 맡는다
+          try { localStorage.setItem('dump_' + date, JSON.stringify({ list: list, rev: rev, dirty: false, prev: local.prev })); } catch (e) {}
+        });
+      });
+    });
+  }, Promise.resolve()).catch(function () {}).then(function () { otherBusy = false; });
+}
 /** 인터넷이 돌아오거나 화면을 다시 보면: 못 올린 것 올리기 / 아직 못 읽었으면 읽기 */
-function retry() { if (!S.date || S.saving || S.syncing) return; if (S.dirty) push(); else if (!S.synced) sync(); }
+function retry() {
+  if (!S.date || S.saving || S.syncing) return;
+  if (S.dirty) push(); else if (!S.synced) sync();
+  if (IN_GAS || API) pushOtherDays();
+}
 window.addEventListener('online', retry);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) retry(); });
 setInterval(retry, 30000);
