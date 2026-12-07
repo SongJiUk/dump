@@ -85,7 +85,7 @@ var COMPANIES = [
 ];
 var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
 // 화면을 고칠 때마다 바꾼다 (폰이 새 화면을 받았는지 맨 아래 글로 확인)
-var APP_VERSION = '12/08 반출현황';
+var APP_VERSION = '12/08 차번호4자리';
 
 var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
 
@@ -264,7 +264,7 @@ setInterval(retry, 30000);
 
 // ── 들어옴 ──
 function arrive() {
-  var car = S.car.trim(); if (!car || !S.co) return;
+  var car = S.car.trim(); if (!isCar(car) || !S.co) return;
   S.list.push({ car: car, co: S.co, t: nowHM() });
   S.cars[car] = S.co;
   S.lastIdx = S.list.length - 1; S.car = ''; S.co = ''; S.other = false;
@@ -292,12 +292,13 @@ function render() {
   if (S.tab === 'in' && !S.car) { var c = document.getElementById('car'); if (c) c.focus(); }
 }
 
+function isCar(s) { return /^\d{4}$/.test(s); }
 function todayCount(co) { return S.list.filter(function (e) { return e.co === co; }).length; }
 function prevCount(co) { return S.prev ? S.prev.list.filter(function (e) { return e.co === co; }).length : 0; }
 function inputCard() {
   var car = S.car.trim(), cos = car ? todayCos(car) : [], kids = [];
-  var input = el('input', { id: 'car', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '차번호 4자리', value: S.car });
-  input.addEventListener('input', function () { S.car = input.value; S.co = ''; S.other = false; var p = input.selectionStart; render(); var c = document.getElementById('car'); c.focus(); c.setSelectionRange(p, p); });
+  var input = el('input', { id: 'car', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '차번호 4자리', maxlength: '4', value: S.car });
+  input.addEventListener('input', function () { S.car = input.value.replace(/\D/g, '').slice(0, 4); S.co = ''; S.other = false; var p = input.selectionStart; render(); var c = document.getElementById('car'); c.focus(); c.setSelectionRange(p, p); });
   input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') arrive(); });
   kids.push(el('h2', { text: '차가 들어오면 차번호를 넣고 [들어옴]' }), input);
 
@@ -322,7 +323,8 @@ function inputCard() {
       return el('button', { class: S.co === c.k ? 'sel' : '', onclick: function () { S.co = c.k; render(); } }, [c.k, el('small', { text: (prevCount(c.k) ? '전날 ' + prevCount(c.k) + '회 · ' : '') + '처리 ' + coName(c) })]);
     })));
   }
-  kids.push(el('button', { class: 'go', text: '들어옴 ' + nowHM(), disabled: !car || !S.co, onclick: arrive }));
+  if (car && !isCar(car)) kids.push(el('div', { class: 'muted', text: '차번호는 숫자 4자리여야 합니다 (지금 ' + car.length + '자리)' }));
+  kids.push(el('button', { class: 'go', text: '들어옴 ' + nowHM(), disabled: !isCar(car) || !S.co, onclick: arrive }));
   return el('div', { class: 'card' }, kids);
 }
 
