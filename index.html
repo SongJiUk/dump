@@ -53,38 +53,39 @@
 <script>
 // ── 처리장 목록 (올바로 '폐콘크리트(건설)' 처리자·운반자). k = 종이 처리장 칸에 쓸 이름 ──
 // 바꾸려면 이 목록만 고친다. 같은 k 는 하루 합계에서 한 줄로 묶인다.
+// x = 반출현황 엑셀의 열 이름 (처리자 p 기준, 2026-12-07 사용자 결정). 비어 있으면 반출현황에 열이 없어 알리기만 한다.
 var COMPANIES = [
-  { k:'천일',     p:'(주)동우개발(화성)', c:'(주)천일산업' },
-  { k:'축복',     p:'(주)동우개발(화성)', c:'(주)축복환경기업' },
-  { k:'동우',     p:'(주)동우개발(화성)', c:'(주)동우개발(안산)' },
-  { k:'오성',     p:'(주)오성개발',       c:'(주)오성개발' },
-  { k:'삼성',     p:'(주)삼성환경개발',   c:'(주)삼성환경개발' },
-  { k:'여주',     p:'주식회사 여주환경산업', c:'주식회사 여주환경산업' },
-  { k:'하나',     p:'하나케이주식회사',   c:'하나케이주식회사' },
-  { k:'고려',     p:'고려개발(주)',       c:'고려개발(주)' },
-  { k:'삼환',     p:'삼환환경(주)',       c:'삼환환경(주)' },
-  { k:'스타(삼환)', p:'삼환환경(주)',     c:'(주)스타산업개발' },
-  { k:'대주',     p:'(주)대주개발',       c:'(주)대주개발' },
-  { k:'한솔',     p:'(주)한솔산업개발',   c:'(주)한솔산업개발' },
-  { k:'미래건기', p:'(주)한솔산업개발',   c:'미래건기(주)' },
-  { k:'다온',     p:'(주)한솔산업개발',   c:'(주)다온산업' },
-  { k:'우리',     p:'(주)한솔산업개발',   c:'주식회사 우리산업개발' },
-  { k:'에코(늘푸른)', p:'늘푸른산업(주)', c:'(주)에코산업개발' },
-  { k:'에코(청한)', p:'청한공영(주)',     c:'(주)에코산업개발' },
-  { k:'삼흥',     p:'삼흥산업개발(주)',   c:'삼흥산업개발(주)' },
-  { k:'삼흥환경', p:'삼흥산업개발(주)',   c:'삼흥환경건설(주)' },
-  { k:'광일S&S',  p:'광일토건환경(주)',   c:'광일에스앤에스(주)' },
-  { k:'광일토건', p:'광일토건환경(주)',   c:'광일토건환경(주)(건설운반)' },
-  { k:'광일환경', p:'광일환경(주)',       c:'광일환경(주)' },
-  { k:'정일',     p:'정일산업주식회사',   c:'정일산업주식회사' },
-  { k:'참마루',   p:'(주)참마루이엔티',   c:'(주)참마루이엔티' },
-  { k:'미래',     p:'미래환경(주)',       c:'미래환경(주)' },
-  { k:'스타(미래)', p:'미래환경(주)',     c:'(주)스타산업개발' },
-  { k:'경기',     p:'경기이엔티(주)',     c:'경기이엔티(주)' }
+  { k:'천일',     p:'(주)동우개발(화성)', c:'(주)천일산업', x:'동우' },
+  { k:'축복',     p:'(주)동우개발(화성)', c:'(주)축복환경기업', x:'동우' },
+  { k:'동우',     p:'(주)동우개발(화성)', c:'(주)동우개발(안산)', x:'동우' },
+  { k:'오성',     p:'(주)오성개발',       c:'(주)오성개발', x:'오성' },
+  { k:'삼성',     p:'(주)삼성환경개발',   c:'(주)삼성환경개발', x:'삼성' },
+  { k:'여주',     p:'주식회사 여주환경산업', c:'주식회사 여주환경산업', x:'여주' },
+  { k:'하나',     p:'하나케이주식회사',   c:'하나케이주식회사', x:'하나케이' },
+  { k:'고려',     p:'고려개발(주)',       c:'고려개발(주)', x:'고려' },
+  { k:'삼환',     p:'삼환환경(주)',       c:'삼환환경(주)', x:'삼환' },
+  { k:'스타(삼환)', p:'삼환환경(주)',     c:'(주)스타산업개발', x:'삼환' },
+  { k:'대주',     p:'(주)대주개발',       c:'(주)대주개발', x:'대주개발' },
+  { k:'한솔',     p:'(주)한솔산업개발',   c:'(주)한솔산업개발', x:'한솔' },
+  { k:'미래건기', p:'(주)한솔산업개발',   c:'미래건기(주)', x:'한솔' },
+  { k:'다온',     p:'(주)한솔산업개발',   c:'(주)다온산업', x:'한솔' },
+  { k:'우리',     p:'(주)한솔산업개발',   c:'주식회사 우리산업개발', x:'한솔' },
+  { k:'에코(늘푸른)', p:'늘푸른산업(주)', c:'(주)에코산업개발', x:'' },
+  { k:'에코(청한)', p:'청한공영(주)',     c:'(주)에코산업개발', x:'' },
+  { k:'삼흥',     p:'삼흥산업개발(주)',   c:'삼흥산업개발(주)', x:'삼흥' },
+  { k:'삼흥환경', p:'삼흥산업개발(주)',   c:'삼흥환경건설(주)', x:'삼흥' },
+  { k:'광일S&S',  p:'광일토건환경(주)',   c:'광일에스앤에스(주)', x:'광일' },
+  { k:'광일토건', p:'광일토건환경(주)',   c:'광일토건환경(주)(건설운반)', x:'광일' },
+  { k:'광일환경', p:'광일환경(주)',       c:'광일환경(주)', x:'광환' },
+  { k:'정일',     p:'정일산업주식회사',   c:'정일산업주식회사', x:'정일산업' },
+  { k:'참마루',   p:'(주)참마루이엔티',   c:'(주)참마루이엔티', x:'참마루' },
+  { k:'미래',     p:'미래환경(주)',       c:'미래환경(주)', x:'미래환경' },
+  { k:'스타(미래)', p:'미래환경(주)',     c:'(주)스타산업개발', x:'미래환경' },
+  { k:'경기',     p:'경기이엔티(주)',     c:'경기이엔티(주)', x:'경기이엔티' }
 ];
 var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
 // 화면을 고칠 때마다 바꾼다 (폰이 새 화면을 받았는지 맨 아래 글로 확인)
-var APP_VERSION = '12/07 13:23';
+var APP_VERSION = '12/08 반출현황';
 
 var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
 
@@ -130,14 +131,15 @@ function coOf(k) { for (var i = 0; i < COMPANIES.length; i++) if (COMPANIES[i].k
 
 // ── 종이 자리 계산: 처음 온 차 = 새 줄, 한 줄에 7회까지, 인계 = 그날 전체 순번 ──
 function layout(list) {
-  var rows = [], open = {}, out = [];
+  var rows = [], open = {}, out = [], coN = {};
   list.forEach(function (e, i) {
     var id = e.car + '|' + e.co, r = open[id];   // 같은 번호라도 회사가 다르면 다른 차
+    coN[e.co] = (coN[e.co] || 0) + 1;             // 이 처리장으로 오늘 몇 번째 들어온 차인지
     var isNew = r == null || rows[r].trips.length >= TRIPS_PER_ROW;
     if (isNew) { r = rows.length; rows.push({ car: e.car, co: e.co, trips: [] }); open[id] = r; }
     rows[r].trips.push(i);
     out.push({ row: r, page: Math.floor(r / ROWS_PER_PAGE) + 1, line: r % ROWS_PER_PAGE + 1,
-               trip: rows[r].trips.length, seq: i + 1, isNew: isNew, cont: isNew && rowsHave(rows, e, r) });
+               trip: rows[r].trips.length, seq: i + 1, coSeq: coN[e.co], isNew: isNew, cont: isNew && rowsHave(rows, e, r) });
   });
   return { rows: rows, at: out };
 }
@@ -328,7 +330,8 @@ function lastCard(L, i) {
   var e = S.list[i], a = L.at[i];
   var kids = [el('div', { class: 'muted', text: '방금 넣은 것 — 종이에 이렇게 적으세요' }),
     el('div', { class: 'where', text: a.page + '쪽 ' + a.line + '번 줄 · ' + a.trip + '회 칸' }),
-    el('div', { class: 'big' }, ['시간 ', el('b', { text: e.t }), '   인계 ', el('b', { text: String(a.seq) })])];
+    el('div', { class: 'big' }, ['시간 ', el('b', { text: e.t }), '   인계 ', el('b', { text: String(a.seq) })]),
+    el('div', { class: 'big' }, [e.co + ' 오늘 ', el('b', { text: a.coSeq + '번째' }), ' 차'])];
   if (a.isNew) kids.push(el('div', { class: 'newcar' }, [a.cont ? '7회를 넘어 새 줄에 이어 씀 · ' : '새 차 · ',
     '차량번호 ', el('b', { text: e.car }), ', 처리장 ', el('b', { text: e.co })]));
   return el('div', { class: 'card last' }, kids);
@@ -340,7 +343,7 @@ function listCard(L) {
   for (var i = S.list.length - 1; i >= 0 && rows.length < 15; i--) (function (i) {
     var e = S.list[i], a = L.at[i];
     rows.push(el('div', { class: 'row' }, [
-      el('span', { class: 't', text: '인계 ' + a.seq + ' · ' + e.car + ' ' + e.co + ' · ' + a.page + '쪽 ' + a.line + '번 ' + a.trip + '회 · ' + e.t }),
+      el('span', { class: 't', text: '인계 ' + a.seq + ' · ' + e.car + ' ' + e.co + ' ' + a.coSeq + '번째 · ' + a.page + '쪽 ' + a.line + '번 ' + a.trip + '회 · ' + e.t }),
       el('button', { class: 'mini', text: '시간', onclick: function () {
         var t = prompt('시간 (예: 09:05)', e.t); if (t == null) return;
         if (!/^\d{1,2}:\d{2}$/.test(t.trim())) { alert('09:05 처럼 넣어 주세요'); return; }
@@ -391,7 +394,56 @@ function sumCard(L) {
   });
   return el('div', { class: 'card' }, [el('h2', { text: '하루 합계 (종이 아래에 적는 것)' }), el('table', { class: 'sum' }, trs),
     el('p', { class: 'big' }, ['총 ', el('b', { text: nCars + '대' }), ' — ', el('b', { text: nTrips + '회' }), ' — ', el('b', { text: (nTrips * M3_PER_TRIP).toLocaleString() + '㎥' })]),
-    el('div', { class: 'muted', text: '㎥ = 회 × ' + M3_PER_TRIP + '. 한 차가 두 처리장으로 갔으면 처리장마다 1대로 셉니다.' })]);
+    el('div', { class: 'muted', text: '㎥ = 회 × ' + M3_PER_TRIP + '. 한 차가 두 처리장으로 갔으면 처리장마다 1대로 셉니다.' }),
+    reportBox()]);
+}
+
+// ── 반출현황에 올리기: 처리장(x)별 회를 드라이브에 요청으로 두면, 켜 둔 PC 가 반출현황 엑셀 그날 줄에 쓴다 ──
+var REPORT = { date: '', text: '' };
+function reportCounts() {
+  var counts = {}, unknown = {}, columns = [];
+  COMPANIES.forEach(function (c) { if (c.x && columns.indexOf(c.x) < 0) columns.push(c.x); });
+  S.list.forEach(function (e) {
+    var c = coOf(e.co);
+    if (c && c.x) counts[c.x] = (counts[c.x] || 0) + 1; else unknown[e.co] = (unknown[e.co] || 0) + 1;
+  });
+  return { counts: counts, unknown: unknown, columns: columns };
+}
+function reportText(r) {
+  if (!r) return '';
+  if (r.status === 'done') return '✅ ' + r.messages.join(' / ');
+  if (r.status === 'waiting') return '⏳ ' + (r.messages[0] || 'PC 가 다시 시도합니다');
+  if (r.status === 'failed') return '⚠ ' + (r.messages[0] || '쓰지 못했습니다');
+  return '⏳ PC 처리 대기 (회사 PC 에 업무자동화가 켜져 있어야 합니다)';
+}
+function reportBox() {
+  var line = el('div', { class: 'muted', id: 'report', text: REPORT.date === S.date ? REPORT.text : '' });
+  var btn = el('button', { class: 'go', text: '📤 반출현황에 올리기', disabled: !S.list.length, onclick: function () {
+    if (S.dirty) { alert('아직 드라이브에 저장되지 않은 기록이 있습니다. 인터넷이 되면 저장된 뒤에 올려 주세요'); return; }
+    var r = reportCounts(), names = Object.keys(r.counts), extra = Object.keys(r.unknown);
+    var msg = S.date + ' 반출현황에 이대로 씁니다 (그날 줄을 덮어씀)\n\n'
+      + names.map(function (n) { return n + ' ' + r.counts[n] + '회'; }).join('\n')
+      + (extra.length ? '\n\n반출현황에 열이 없음: ' + extra.map(function (n) { return n + ' ' + r.unknown[n] + '회'; }).join(', ') : '');
+    if (!confirm(msg)) return;
+    var date = S.date, at = new Date().toISOString();
+    call('saveDumpReport', date, JSON.stringify({ date: date, requestedAt: at, counts: r.counts,
+                                                  columns: r.columns, unknown: r.unknown }))
+      .then(function () { REPORT = { date: date, text: reportText(null) }; setReport(); waitReport(date, at, 0); })
+      .catch(function (e) { alert('올리지 못했습니다: ' + (e.message || e)); });
+  } });
+  return el('div', { style: 'margin-top:12px' }, [btn, line]);
+}
+function setReport() { var b = document.getElementById('report'); if (b && REPORT.date === S.date) b.textContent = REPORT.text; }
+function waitReport(date, at, n) {
+  if (n > 30) return;
+  setTimeout(function () {
+    call('getDumpReportResult', date).then(function (j) {
+      var r = JSON.parse(j);
+      if (r && r.requestedAt !== at) r = null;   // 아직 예전 올리기의 결과
+      REPORT = { date: date, text: reportText(r) }; setReport();
+      if (!r || r.status === 'waiting') waitReport(date, at, n + 1);
+    }).catch(function () { waitReport(date, at, n + 1); });
+  }, 20000);
 }
 
 // ── 폰에 설치한 앱: 설정 받기, 인터넷 없이도 열리게 (sw.js 가 화면 파일을 폰에 보관) ──
