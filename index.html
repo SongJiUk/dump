@@ -85,7 +85,7 @@ var COMPANIES = [
 ];
 var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
 // 화면을 고칠 때마다 바꾼다 (폰이 새 화면을 받았는지 맨 아래 글로 확인)
-var APP_VERSION = '12/08 차번호4자리';
+var APP_VERSION = '12/10 되돌리기';
 
 var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
 
@@ -336,6 +336,11 @@ function lastCard(L, i) {
     el('div', { class: 'big' }, [e.co + ' 오늘 ', el('b', { text: a.coSeq + '번째' }), ' 차'])];
   if (a.isNew) kids.push(el('div', { class: 'newcar' }, [a.cont ? '7회를 넘어 새 줄에 이어 씀 · ' : '새 차 · ',
     '차량번호 ', el('b', { text: e.car }), ', 처리장 ', el('b', { text: e.co })]));
+  // 잘못 넣었으면 바로 되돌려 차번호·처리장을 다시 고른다 (맨 마지막 것일 때만)
+  if (i === S.list.length - 1) kids.push(el('button', { class: 'mini', style: 'margin-top:10px;min-height:44px;padding:8px 14px;font-size:15px',
+    text: '↶ 되돌리기 (차번호·처리장 다시 고르기)', onclick: function () {
+      var x = S.list.pop(); S.car = x.car; S.co = x.co; S.other = false; S.lastIdx = -1;
+      render(); push(); } }));
   return el('div', { class: 'card last' }, kids);
 }
 
