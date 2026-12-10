@@ -4,44 +4,50 @@
 <base target="_top">
 <meta charset="utf-8">
 <style>
-  :root { --blue:#2B6CB0; --line:#E2E8F0; --soft:#F7FAFC; --text:#2D3748; --muted:#718096; --warn:#C05621; --ok:#2F855A; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system, "Malgun Gothic", sans-serif; color:var(--text); background:#EDF2F7; font-size:16px; }
-  header { position:sticky; top:0; z-index:5; background:#2C7A7B; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:8px; }
-  header h1 { font-size:18px; margin:0; flex:1; }
-  header input { font:inherit; font-size:14px; padding:4px 6px; border-radius:6px; border:0; }
+  /* 색: 폰 업무 입력 화면과 같은 색. 햇빛 아래서도 읽히게 글자는 진하게 */
+  :root { --pri:#1D4ED8; --pri-soft:#EFF6FF; --head:#1E3A5F; --line:#E2E8F0; --soft:#F8FAFC; --bg:#EEF2F7;
+          --text:#111827; --muted:#4B5563; --warn:#B45309; --warn-soft:#FFFBEB; --ok:#047857; --ok-soft:#ECFDF5; --r:14px; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color:var(--text); background:var(--bg); font-size:16px; line-height:1.45; }
+  header { position:sticky; top:0; z-index:5; background:var(--head); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:8px; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  header h1 { font-size:19px; margin:0; flex:1; letter-spacing:-.3px; }
+  header input { font:inherit; font-size:15px; padding:6px 8px; border-radius:8px; border:0; min-height:36px; }
   header a { color:#fff; font-size:13px; }
-  main { padding:12px 12px 60px; max-width:640px; margin:0 auto; }
-  .card { background:#fff; border-radius:10px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
-  .card h2 { font-size:15px; margin:0 0 8px; }
+  main { padding:14px 12px 60px; max-width:640px; margin:0 auto; }
+  .card { background:#fff; border-radius:var(--r); padding:14px 16px; margin-bottom:12px; border:1px solid var(--line); box-shadow:0 1px 3px rgba(15,23,42,.06); }
+  .card h2 { font-size:16px; margin:0 0 10px; letter-spacing:-.2px; }
   .muted { color:var(--muted); font-size:13px; }
   .warn { color:var(--warn); }
-  #car { font-size:34px; font-weight:700; letter-spacing:4px; text-align:center; width:100%; padding:8px; border:2px solid #CBD5E0; border-radius:10px; }
-  .cos { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px; }
-  .cos button { padding:8px 4px; border:2px solid var(--line); border-radius:8px; background:#fff; font:inherit; font-size:15px; font-weight:600; line-height:1.2; }
-  .cos button small { display:block; font-size:10px; font-weight:400; color:var(--muted); }
-  .cos button.sel { border-color:#2C7A7B; background:#E6FFFA; }
-  .go { width:100%; margin-top:10px; padding:16px; font-size:20px; font-weight:700; border:0; border-radius:10px; background:#2C7A7B; color:#fff; }
-  .go:disabled { background:#A0AEC0; }
-  .known { margin-top:8px; font-size:15px; }
-  .last { border:3px solid #2C7A7B; }
-  .last .where { font-size:24px; font-weight:800; margin:2px 0 6px; }
+  #car { font-size:36px; font-weight:800; letter-spacing:6px; text-align:center; width:100%; padding:10px; border:2px solid #CBD5E1; border-radius:12px; color:var(--text); }
+  #car:focus { outline:none; border-color:var(--pri); box-shadow:0 0 0 4px rgba(29,78,216,.15); }
+  .cos { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:10px; }
+  .cos button { padding:10px 4px; min-height:56px; border:2px solid var(--line); border-radius:12px; background:#fff; font:inherit; font-size:16px; font-weight:700; line-height:1.2; color:var(--text); }
+  .cos button small { display:block; font-size:11px; font-weight:500; color:var(--muted); margin-top:2px; }
+  .cos button.sel { border-color:var(--pri); background:var(--pri-soft); color:var(--pri); box-shadow:0 0 0 2px var(--pri) inset; }
+  .cos.top button { min-height:64px; font-size:17px; }
+  .more { width:100%; margin-top:10px; padding:10px; min-height:44px; border:1.5px dashed #94A3B8; border-radius:12px; background:var(--soft); font:inherit; font-size:15px; font-weight:600; color:var(--muted); }
+  .go { width:100%; margin-top:12px; padding:16px; font-size:20px; font-weight:800; border:0; border-radius:14px; background:var(--pri); color:#fff; box-shadow:0 2px 6px rgba(29,78,216,.3); }
+  .go:disabled { background:#94A3B8; box-shadow:none; }
+  .known { margin-top:10px; font-size:15px; }
+  .last { border:3px solid var(--pri); }
+  .last .where { font-size:24px; font-weight:800; margin:2px 0 6px; color:var(--head); }
   .last .big { font-size:20px; } .last .big b { font-size:26px; }
-  .last .newcar { background:#FEFCBF; border-radius:6px; padding:6px 8px; margin-top:6px; font-size:17px; }
-  .row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .last .newcar { background:#FEF9C3; border-radius:8px; padding:8px 10px; margin-top:8px; font-size:17px; }
+  .row { display:flex; align-items:center; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .row:last-child { border-bottom:0; }
   .row .t { flex:1; }
-  .mini { border:1px solid #CBD5E0; background:#fff; border-radius:8px; padding:4px 8px; font:inherit; font-size:13px; }
-  .mini.del { color:var(--warn); border-color:#FBD38D; }
-  .tabs { display:flex; gap:6px; margin-bottom:10px; }
-  .tabs button { flex:1; padding:8px; border:1px solid #CBD5E0; border-radius:8px; background:#fff; font:inherit; font-size:14px; }
-  .tabs button.sel { background:#2C7A7B; color:#fff; border-color:#2C7A7B; }
+  .mini { border:1.5px solid #CBD5E1; background:#fff; border-radius:10px; padding:6px 10px; min-height:40px; font:inherit; font-size:14px; font-weight:600; }
+  .mini.del { color:var(--warn); border-color:#FCD34D; }
+  .tabs { display:flex; gap:4px; margin-bottom:12px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:4px; }
+  .tabs button { flex:1; padding:10px 6px; min-height:44px; border:0; border-radius:9px; background:transparent; font:inherit; font-size:15px; font-weight:700; color:var(--muted); }
+  .tabs button.sel { background:var(--pri); color:#fff; }
   .paper { overflow-x:auto; }
   .paper table { border-collapse:collapse; font-size:12px; white-space:nowrap; }
-  .paper th, .paper td { border:1px solid #718096; padding:3px 4px; text-align:center; }
+  .paper th, .paper td { border:1px solid #64748B; padding:3px 4px; text-align:center; }
   .paper th { background:#E2E8F0; }
-  .paper td.hl { background:#FEFCBF; font-weight:700; }
-  .sum td, .sum th { border:1px solid #A0AEC0; padding:5px 8px; font-size:14px; }
+  .paper td.hl { background:#FEF08A; font-weight:700; }
+  .sum td, .sum th { border:1px solid #94A3B8; padding:6px 8px; font-size:14px; }
+  .sum th { background:#E2E8F0; }
   .sum { border-collapse:collapse; width:100%; }
   #saved { font-size:12px; text-align:center; margin-top:4px; }
 </style>
@@ -85,9 +91,9 @@ var COMPANIES = [
 ];
 var ROWS_PER_PAGE = 30, TRIPS_PER_ROW = 7, M3_PER_TRIP = 15;
 // 화면을 고칠 때마다 바꾼다 (폰이 새 화면을 받았는지 맨 아래 글로 확인)
-var APP_VERSION = '12/10 되돌리기';
+var APP_VERSION = '12/10 디자인';
 
-var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
+var S = { date:'', list:[], rev:0, cars:{}, car:'', co:'', other:false, prev:null, tab:'in', more:false, lastIdx:-1, saving:false, dirty:false, synced:false, syncing:false };
 
 function el(tag, props, kids) {
   var e = document.createElement(tag);
@@ -267,7 +273,7 @@ function arrive() {
   var car = S.car.trim(); if (!isCar(car) || !S.co) return;
   S.list.push({ car: car, co: S.co, t: nowHM() });
   S.cars[car] = S.co;
-  S.lastIdx = S.list.length - 1; S.car = ''; S.co = ''; S.other = false;
+  S.lastIdx = S.list.length - 1; S.car = ''; S.co = ''; S.other = false; S.more = false;
   render(); push();
 }
 /** 오늘 이 번호로 온 회사들 (처음 온 순서) */
@@ -295,37 +301,60 @@ function render() {
 function isCar(s) { return /^\d{4}$/.test(s); }
 function todayCount(co) { return S.list.filter(function (e) { return e.co === co; }).length; }
 function prevCount(co) { return S.prev ? S.prev.list.filter(function (e) { return e.co === co; }).length : 0; }
+// 입력 카드: 차번호 칸은 그대로 두고 아래(처리장 버튼·들어옴)만 다시 그린다 (칠 때 키보드가 깜빡이지 않게)
 function inputCard() {
-  var car = S.car.trim(), cos = car ? todayCos(car) : [], kids = [];
   var input = el('input', { id: 'car', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: '차번호 4자리', maxlength: '4', value: S.car });
-  input.addEventListener('input', function () { S.car = input.value.replace(/\D/g, '').slice(0, 4); S.co = ''; S.other = false; var p = input.selectionStart; render(); var c = document.getElementById('car'); c.focus(); c.setSelectionRange(p, p); });
+  input.addEventListener('input', function () {
+    var v = input.value.replace(/\D/g, '').slice(0, 4);
+    if (v !== input.value) input.value = v;
+    S.car = v; S.co = ''; S.other = false; S.more = false; fillDyn();
+  });
   input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') arrive(); });
-  kids.push(el('h2', { text: '차가 들어오면 차번호를 넣고 [들어옴]' }), input);
-
+  return el('div', { class: 'card' }, [el('h2', { text: '차가 들어오면 차번호를 넣고 [들어옴]' }), input, fillDyn(el('div', { id: 'inDyn' }))]);
+}
+/** 차번호 아래 부분 (처리장 버튼·안내·들어옴). box 를 주면 거기에, 없으면 화면의 #inDyn 에 */
+function fillDyn(box) {
+  box = box || document.getElementById('inDyn'); if (!box) return box;
+  var car = S.car.trim(), cos = car ? todayCos(car) : [], kids = [];
+  function pick(k) { return function () { S.co = k; fillDyn(); }; }
   if (cos.length && !S.other) {
     // 오늘 온 적 있는 번호: 어느 회사 차인지 고른다 (하나뿐이면 미리 골라 둠)
     if (cos.length === 1 && !S.co) S.co = cos[0];
     kids.push(el('div', { class: 'known' }, cos.length > 1
       ? [el('b', { class: 'warn', text: '⚠ 같은 번호 차가 오늘 ' + cos.length + '대 왔습니다. 회사를 꼭 확인하세요' })]
       : ['오늘 온 적 있는 차입니다. 회사가 맞는지 확인하세요']));
-    kids.push(el('div', { class: 'cos' }, cos.map(function (co) {
+    kids.push(el('div', { class: 'cos top' }, cos.map(function (co) {
       var n = tripsOf(car, co);
-      return el('button', { class: S.co === co ? 'sel' : '', onclick: function () { S.co = co; render(); } },
+      return el('button', { class: S.co === co ? 'sel' : '', onclick: pick(co) },
         [co, el('small', { text: '오늘 ' + n + '번 → 이번 ' + (n + 1) + '회째' })]);
-    }).concat([el('button', { onclick: function () { S.other = true; S.co = ''; render(); } }, ['+ 다른 회사', el('small', { text: '같은 번호, 다른 차' })])])));
+    }).concat([el('button', { onclick: function () { S.other = true; S.co = ''; fillDyn(); } }, ['+ 다른 회사', el('small', { text: '같은 번호, 다른 차' })])])));
   } else if (car) {
     var remembered = S.cars[car] && cos.indexOf(S.cars[car]) < 0 ? S.cars[car] : '';
     if (remembered && !S.co) S.co = remembered;
     kids.push(el('div', { class: 'known' }, [el('b', { text: S.other ? '같은 번호의 다른 회사 차' : '오늘 처음 온 차' }),
       remembered ? ' · 지난번 처리장 ' + remembered + ' (맞으면 그대로)' : ' · 처리장을 고르세요']));
-    kids.push(el('div', { class: 'cos' }, COMPANIES.filter(function (c) { return cos.indexOf(c.k) < 0; }).map(function (c, i) { return { c: c, i: i, n: prevCount(c.k), d: todayCount(c.k) }; })
-      .sort(function (a, b) { return b.n - a.n || b.d - a.d || a.i - b.i; }).map(function (x) { return x.c; }).map(function (c) {
-      return el('button', { class: S.co === c.k ? 'sel' : '', onclick: function () { S.co = c.k; render(); } }, [c.k, el('small', { text: (prevCount(c.k) ? '전날 ' + prevCount(c.k) + '회 · ' : '') + '처리 ' + coName(c) })]);
-    })));
+    // 처리장: 전날·오늘 온 곳(+ 지난번 처리장)만 위에 크게, 나머지는 [더 보기] 안에
+    var all = COMPANIES.filter(function (c) { return cos.indexOf(c.k) < 0; }).map(function (c, i) { return { c: c, i: i, n: prevCount(c.k), d: todayCount(c.k) }; })
+      .sort(function (a, b) { return b.n - a.n || b.d - a.d || a.i - b.i; }).map(function (x) { return x.c; });
+    var top = all.filter(function (c) { return prevCount(c.k) || todayCount(c.k) || c.k === remembered; });
+    var rest = all.filter(function (c) { return top.indexOf(c) < 0; });
+    if (!top.length) { top = rest; rest = []; }   // 기록이 없는 날은 모두 보여 준다
+    if (rest.some(function (c) { return c.k === S.co; })) S.more = true;   // 고른 것이 접힌 쪽이면 펼친다
+    function btn(c) {
+      return el('button', { class: S.co === c.k ? 'sel' : '', onclick: pick(c.k) },
+        [c.k, el('small', { text: [prevCount(c.k) ? '전날 ' + prevCount(c.k) + '회' : '', todayCount(c.k) ? '오늘 ' + todayCount(c.k) + '회' : ''].filter(Boolean).join(' · ') || coName(c) })]);
+    }
+    kids.push(el('div', { class: 'cos top' }, top.map(btn)));
+    if (rest.length) {
+      kids.push(el('button', { class: 'more', text: S.more ? '▴ 접기' : '▾ 다른 처리장 ' + rest.length + '곳 더 보기',
+                               onclick: function () { S.more = !S.more; fillDyn(); } }));
+      if (S.more) kids.push(el('div', { class: 'cos' }, rest.map(btn)));
+    }
   }
-  if (car && !isCar(car)) kids.push(el('div', { class: 'muted', text: '차번호는 숫자 4자리여야 합니다 (지금 ' + car.length + '자리)' }));
+  if (car && !isCar(car)) kids.push(el('div', { class: 'muted', style: 'margin-top:8px', text: '차번호는 숫자 4자리여야 합니다 (지금 ' + car.length + '자리)' }));
   kids.push(el('button', { class: 'go', text: '들어옴 ' + nowHM(), disabled: !isCar(car) || !S.co, onclick: arrive }));
-  return el('div', { class: 'card' }, kids);
+  box.replaceChildren.apply(box, kids);
+  return box;
 }
 
 function lastCard(L, i) {
